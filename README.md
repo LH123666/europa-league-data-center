@@ -259,6 +259,14 @@ For local Pages verification, run `npx wrangler pages dev public`.
 - 本次资源包只完整覆盖2026/27联赛阶段36队。资格赛其他球队及历史赛季其余球队使用缩写回退；若以后补充历史队徽，应新建赛季资源目录并扩展映射，不覆盖本目录。
 - 推送 `main` 后继续使用既有Cloudflare Pages Git部署；发布后核对线上 `club-logos.js`、`club-logos.css` 和至少一张WebP资源，浏览器旧缓存可用强制刷新更新。
 
+## 跨档战绩标志（2026-10-15）
+
+- 红色牛头：该队以较低抽签档位战胜较高档位球队的次数；绿色兔头：该队以较高档位输给较低档位球队的次数。第1档最高，图标中央数字为所选赛季累计值，同队可同时拥有两种标志。
+- 仅统计已获取、比分有效且双方档位明确的正赛单场结果（联赛阶段及淘汰赛）；不统计资格赛、平局、同档对战、未知档位、两回合总比分或点球大战胜负。0次不显示。未获取到的赛果不会凭空补计。
+- `upset-badges.js` 每次根据赛果重新计算，按球队唯一名称合并别名，去重并处理补赛日期及比分修正，不向本地存储累加。2024/25、2025/26、2026/27各赛季独立。
+- 标志接入积分榜、抽签页、球队详情、最近赛果、赛程、联赛矩阵和比赛弹窗积分榜。原队徽、积分、预测及备注均保留；手机积分榜在表格区域内横向滚动，不再撑宽整页。
+- 测试：设置上述 `UEL_JSDOM_PATH` 后运行 `node --test tests/uel-upsets.test.mjs tests/uel-season.test.mjs tests/uel-archives.test.mjs tests/uel-api.test.mjs tests/rendered-html.test.mjs`。共26项统计、数据和页面回归测试通过；另以真实Edge检查1440px和390px布局、图标数字、弹窗及两个历史赛季，未发现JS错误。
+
 ## Learn More
 
 - [vinext Documentation](https://github.com/cloudflare/vinext)
