@@ -267,6 +267,15 @@ For local Pages verification, run `npx wrangler pages dev public`.
 - 标志接入积分榜、抽签页、球队详情、最近赛果、赛程、联赛矩阵和比赛弹窗积分榜。原队徽、积分、预测及备注均保留；手机积分榜在表格区域内横向滚动，不再撑宽整页。
 - 测试：设置上述 `UEL_JSDOM_PATH` 后运行 `node --test tests/uel-upsets.test.mjs tests/uel-season.test.mjs tests/uel-archives.test.mjs tests/uel-api.test.mjs tests/rendered-html.test.mjs`。共26项统计、数据和页面回归测试通过；另以真实Edge检查1440px和390px布局、图标数字、弹窗及两个历史赛季，未发现JS错误。
 
+## 积分榜下方赛果热力图（2026-10-15）
+
+- 新增 `results-heatmap.js` / `results-heatmap.css`，放在积分榜与赛事脉搏区域下方；只在积分榜视图显示，切换赛季、筛选轮次或更新赛果时同步重新计算。
+- 展示胜平负、31个比分分区（含胜/平/负其他）、0至6及7+总进球、9类半全场的出现比例和样本数。同一绝对百分比使用同一色阶，0次为白色、无样本为灰斜纹和“—”；文字颜色按对比度选择。
+- 统计口径为所选赛季已获取的联赛阶段已完赛比赛，主队视角；不含资格赛、淘汰赛、点球大战或未完赛比分。按唯一对阵合并别名与重复记录，补赛保留官方轮次，比分修正后重新统计；出现比例不是预测概率。
+- 半全场仅使用 `official`、`events`、`zero-zero` 来源且不超过全场进球数的半场比分，缺失时不填0–0、分母单独计算。修复初始化赛果时丢失第11项半场来源标记的问题，两个历史赛季各144场半场样本均可参与统计。
+- 当前数据源没有经核验的让球数，“让球胜平负”保留灰色未接入状态，不把抽签档位、积分排名当成让球数。
+- 验证：新增12项热力图测试，与原有回归合计38项通过；真实Edge检查1440px和390px布局、历史144场样本、轮次筛选、更新后筛选保持及无样本状态，未发现JS错误或整页横向溢出。
+
 ## Learn More
 
 - [vinext Documentation](https://github.com/cloudflare/vinext)
