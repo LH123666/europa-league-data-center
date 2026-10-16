@@ -1,5 +1,15 @@
 # vinext-starter
 
+## 2026-10-16 · 热力图比赛明细增加赛季化球队标签
+
+- 热力图的总进球、半全场比赛明细，在双方英文名下方显示抽签档位、进入本届欧联联赛阶段的最终参赛路径、前一届国内联赛最终名次。国内成绩带年份，自然年制联赛使用2023/2024等真实年份，不混用当前赛季排名。
+- 新增 `public/europa-league-2026/club-metadata.js`，为2024/25与2025/26各36支球队独立保存国内排名及参赛路径，按现有唯一球队名称查询，并读取所选赛季的档位。修正旧归档 `entry=direct` 不能区分直接晋级与欧冠转入的问题，仅供本次新增标签使用，不重写原始比赛归档。
+- 资格路径依据UEFA当季参赛球队介绍。2023/24国内最终排名依据UEFA《First Division Clubs 2024/25》；2024/25国内排名综合UEFA介绍、当届欧冠/欧联参赛表及俱乐部赛季回顾。来源链接集中在明细底部“球队标签口径与来源”，每个标签悬停可看口径。杯赛冠军与联赛名次分开，争冠附加阶段联赛采用最终名次，不采用常规赛名次。
+- 当前2026/27复用本站已核对的2025/26球队介绍；阿尔克马尔、水晶宫、利勒斯特罗姆、OFI克里特、皇家社会、托伦斯目前只有杯赛/欧协联资格依据，国内联赛名次明确显示“待核实”，不推算排名。历史两季72条记录均已提供国内名次。
+- `results-heatmap.js` / `.css` 增加紧凑标签、手机换行、来源说明及包含标签的无障碍比赛按钮名称；点击标签仍打开原比赛详情，不引入嵌套链接。`index.html` 加载元数据并更新资源版本为 `20261016h3`。
+- 验证：Node 24执行 `node --test tests/uel-club-metadata.test.mjs tests/uel-heatmap.test.mjs tests/uel-upsets.test.mjs tests/uel-season.test.mjs tests/uel-archives.test.mjs tests/uel-api.test.mjs tests/rendered-html.test.mjs`，49项通过；交互测试使用独立临时目录jsdom并设置 `UEL_JSDOM_PATH`。系统Edge实测1254px/390px、两历史赛季，标签无横向溢出，筛选、详情开关与键盘操作正常。
+- 发布继续沿用GitHub `main` → Cloudflare Pages，生产目录为 `public/europa-league-2026/`；未修改其他网站、API、比赛比分、统计分母或部署配置。
+
 A clean full-stack starter running on
 [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
 Drizzle support.

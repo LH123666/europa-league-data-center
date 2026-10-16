@@ -169,3 +169,24 @@ test('2025/26 reference examples reveal three 7+ goal games and three half-full 
     assert.equal(p.calls(),0);assert.deepEqual(p.errors,[]);
   }finally{p.dom.window.close();}
 });
+
+test('heatmap match rows show both clubs seasonal tags, accessible labels and source links',async()=>{
+  const p=await page('2025-26');
+  try{
+    const q=s=>p.w.document.querySelector(s);
+    q('[data-heatmap-select="half"][data-key="负平"]').click();
+    const rows=[...p.w.document.querySelectorAll('#heatmapMatchDetails [data-heatmap-match]')];assert.equal(rows.length,5);
+    const reference=rows.find(el=>el.textContent.includes('布加勒斯特星'));assert.ok(reference);
+    const teams=reference.querySelectorAll('.heatmap-match-club');assert.equal(teams.length,2);
+    assert.match(teams[0].textContent,/第3档.*欧联资格赛晋级.*2024\/25 罗甲第1/);
+    assert.match(teams[1].textContent,/第2档.*欧冠附加赛转入.*2024\/25 土超第2/);
+    assert.equal(reference.querySelectorAll('.heatmap-club-tag').length,6);
+    assert.match(reference.getAttribute('aria-label'),/第3档.*罗甲第1.*第2档.*土超第2/);
+    assert.doesNotMatch(reference.textContent,/2025\/26 法甲|2026\/27|待核实/);
+    assert.ok(q('.heatmap-context-sources a[href*="uefa.com"]'));assert.ok(q('.heatmap-context-sources a[href*="wikipedia.org"]'));
+    assert.equal(reference.querySelector('a'),null,'no interactive links nested in the match button');
+    let opened;p.w.openFixtureDetail=(...args)=>{opened=args;};teams[0].querySelector('.heatmap-club-tag').click();assert.equal(opened[0],'FCSB');assert.equal(opened[1],'Fenerbahce');
+    q('#heatmapRound').value='8';q('#heatmapRound').dispatchEvent(new p.w.Event('change'));assert.equal(q('#heatmapMatchDetails').querySelectorAll('[data-heatmap-match]').length,1);
+    assert.match(q('#heatmapMatchDetails').textContent,/罗甲第1/);assert.deepEqual(p.errors,[]);
+  }finally{p.dom.window.close();}
+});
