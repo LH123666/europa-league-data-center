@@ -28,6 +28,17 @@ test('all exact-score buckets, three other-score outcomes and 7+ goals are exhau
   assert.equal(sum(s.score),5);assert.equal(sum(s.goals),5);
 });
 
+test('every clickable bucket retains exactly the matches counted in that cell',()=>{
+  const rows=[row('A','B','5-2','0-1',1,'official'),row('C','D','1-6','1-0',2,'events'),row('E','F','0-0','0-0',1,'zero-zero'),row('G','H','2-0','1-0',1,'unverified')];
+  const s=model().summarize(rows);
+  for(const kind of ['goals','half'])for(const cell of s[kind].cells)assert.equal(cell.matches.length,cell.count,kind+' '+cell.key);
+  assert.equal(get(s.goals,'7+').matches.length,2);assert.equal(get(s.half,'负胜').matches[0].home,'A');
+  assert.equal(get(s.half,'胜负').matches[0].home,'C');assert.equal(get(s.goals,'2').matches[0].half,'—');
+  const corrected=model().summarize([...rows,row('A','B','1-0','0-0',1,'official')]);
+  assert.equal(get(corrected.goals,'7+').matches.length,1);assert.equal(get(corrected.goals,'1').matches[0].home,'A');
+  const round=model().summarize(rows,{matchday:2});assert.equal(get(round.goals,'7+').matches.length,1);assert.equal(get(round.goals,'7+').matches[0].home,'C');
+});
+
 test('half-full has nine combinations from the home perspective',()=>{
   const half=['1-0','0-0','0-1'],full=['2-1','1-1','1-2'];
   const rows=half.flatMap((h,i)=>full.map((f,j)=>row(`H${i}${j}`,`A${i}${j}`,f,h,1,'official'))),s=model().summarize(rows);
@@ -37,7 +48,7 @@ test('half-full has nine combinations from the home perspective',()=>{
 test('missing, unverified or impossible halftime scores never become guessed 0-0',()=>{
   const s=model().summarize([row('A','B','1-0'),row('C','D','2-0','1-0'),row('E','F','0-1','2-0',1,'official'),row('G','H','0-0','0-0',1,'zero-zero')]);
   assert.equal(s.total,4);assert.equal(s.half.total,1);assert.equal(s.halfMissing,3);assert.equal(get(s.half,'平平').count,1);
-  assert.equal(get(s.half,'平平').percent,100);assert.equal(s.handicapAvailable,false);
+  assert.equal(get(s.half,'平平').percent,100);
 });
 
 test('aliases, duplicates, postponements and score corrections are applied before statistics',()=>{
@@ -90,9 +101,9 @@ test('heatmap sits below standings, follows navigation and preserves round filte
   const p=await page('2026-27',[row('Ararat-Armenia','Sparta Prague','2-1','1-0',1,'events'),row('Leverkusen','Celje','0-1','0-0',1,'official')]);
   try{
     const q=s=>p.w.document.querySelector(s),panels=()=>p.w.document.querySelectorAll('.heatmap-panel');
-    assert.equal(q('.layout').nextElementSibling.id,'resultsHeatmap');assert.equal(panels().length,5);
+    assert.equal(q('.layout').nextElementSibling.id,'resultsHeatmap');assert.equal(panels().length,4);
     assert.match(q('#heatmapSampleStatus').textContent,/已获取2场/);assert.equal(q('[data-heatmap-kind="had"] [data-key="主胜"]').dataset.count,'1');
-    assert.match(q('[data-heatmap-kind="handicap"]').textContent,/未提供可核验的让球数/);assert.doesNotMatch(q('[data-heatmap-kind="handicap"]').textContent,/0\.00%/);
+    assert.equal(q('[data-heatmap-kind="handicap"]'),null);assert.doesNotMatch(q('#resultsHeatmap').textContent,/让球胜平负|HHAD/);
     assert.equal(p.w.document.querySelectorAll('[data-heatmap-kind="score"] .heatmap-cell').length,31);
     assert.equal(q('#resultsHeatmap').hidden,false);q('#latestBtn').click();assert.equal(q('#resultsHeatmap').hidden,true);p.w.document.querySelector('nav button').click();assert.equal(q('#resultsHeatmap').hidden,false);
     const picker=q('#heatmapRound');picker.value='2';picker.dispatchEvent(new p.w.Event('change'));assert.match(q('#heatmapSampleStatus').textContent,/第2轮.*已获取0场/);assert.equal(q('[data-heatmap-kind="had"] strong').textContent,'—');
@@ -109,5 +120,52 @@ for(const season of ['2024-25','2025-26'])test(`${season} heatmap has 144 comple
     assert.equal(s.total,144);assert.equal(s.half.total,144);assert.equal(s.halfMissing,0);assert.equal(sum(s.had),144);assert.equal(sum(s.score),144);assert.equal(p.calls(),0);
     assert.match(q('#heatmapSampleStatus').textContent,new RegExp(season.replace('-','/')));
     q('#heatmapRound').value='8';q('#heatmapRound').dispatchEvent(new p.w.Event('change'));assert.match(q('#heatmapSampleStatus').textContent,/第8轮.*已获取18场/);assert.deepEqual(p.errors,[]);
+  }finally{p.dom.window.close();}
+});
+
+test('clickable cells reveal the correct games, support empty results, close and match details',async()=>{
+  const p=await page('2026-27',[row('Ararat-Armenia','Sparta Prague','2-1','1-0',1,'events'),row('Leverkusen','Celje','0-1','0-0',1,'official')]);
+  try{
+    const q=s=>p.w.document.querySelector(s),goal=key=>q(`[data-heatmap-select="goals"][data-key="${key}"]`),half=key=>q(`[data-heatmap-select="half"][data-key="${key}"]`),list=()=>q('#heatmapMatchDetails');
+    assert.equal(p.w.document.querySelectorAll('button[data-heatmap-select]').length,17);
+    goal('3').click();assert.match(list().textContent,/总进球 3球/);assert.equal(list().querySelectorAll('[data-heatmap-match]').length,1);assert.match(list().textContent,/亚美尼亚阿拉特/);assert.doesNotMatch(list().textContent,/勒沃库森/);
+    assert.equal(goal('3').getAttribute('aria-expanded'),'true');assert.equal(p.w.document.activeElement,list());
+    q('[data-close-heatmap]').click();assert.equal(list().hidden,true);assert.equal(p.w.document.activeElement,goal('3'));
+    goal('7+').click();assert.equal(list().querySelectorAll('[data-heatmap-match]').length,0);assert.match(list().textContent,/暂无符合条件/);
+    half('平负').click();assert.equal(list().querySelectorAll('[data-heatmap-match]').length,1);assert.match(list().textContent,/主队半场打平、全场落败/);assert.match(list().textContent,/勒沃库森/);assert.doesNotMatch(list().textContent,/亚美尼亚阿拉特/);
+    let opened;p.w.openFixtureDetail=(...args)=>{opened=args;};q('[data-heatmap-match="0"]').click();assert.deepEqual(opened,['Leverkusen','Celje','2026-09-16','21:00']);
+    list().dispatchEvent(new p.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));assert.equal(list().hidden,true);assert.equal(p.w.document.activeElement,half('平负'));
+    half('平负').click();half('平负').click();assert.equal(list().hidden,true);assert.deepEqual(p.errors,[]);
+  }finally{p.dom.window.close();}
+});
+
+test('an expanded match list follows round changes and live score corrections',async()=>{
+  const p=await page('2026-27',[row('Ararat-Armenia','Sparta Prague','2-1','1-0',1,'events')]);
+  try{
+    const q=s=>p.w.document.querySelector(s),rows=()=>p.w.document.querySelectorAll('#heatmapMatchDetails [data-heatmap-match]');
+    q('[data-heatmap-select="goals"][data-key="3"]').click();assert.equal(rows().length,1);
+    q('#heatmapRound').value='2';q('#heatmapRound').dispatchEvent(new p.w.Event('change'));assert.equal(rows().length,0);assert.match(q('#heatmapMatchDetails').textContent,/第2轮/);
+    p.setRows([row('Leverkusen','Celje','1-2','0-0',2,'events','2026-10-15')]);q('#updateBtn').click();await p.wait();
+    assert.equal(rows().length,1);assert.match(q('#heatmapMatchDetails').textContent,/勒沃库森/);assert.doesNotMatch(q('#heatmapMatchDetails').textContent,/亚美尼亚阿拉特/);
+    p.setRows([row('Leverkusen','Celje','1-1','0-0',2,'events','2026-10-15')]);q('#updateBtn').click();await p.wait();assert.equal(rows().length,0);
+    assert.equal(q('[data-heatmap-select="goals"][data-key="3"]').getAttribute('aria-expanded'),'true');assert.deepEqual(p.errors,[]);
+  }finally{p.dom.window.close();}
+});
+
+test('2025/26 reference examples reveal three 7+ goal games and three half-full comebacks',async()=>{
+  const p=await page('2025-26');
+  try{
+    const q=s=>p.w.document.querySelector(s),s=p.w.uelHeatmap.render(vm.runInContext('matches',p.context));
+    for(const [kind,key] of [['goals','7+'],['half','负胜']]){
+      const cell=get(s[kind],key);assert.equal(cell.count,3);assert.equal(cell.matches.length,3);
+      q(`[data-heatmap-select="${kind}"][data-key="${key}"]`).click();
+      const rows=p.w.document.querySelectorAll('#heatmapMatchDetails [data-heatmap-match]');assert.equal(rows.length,3);
+      const expected=[...cell.matches].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)||a.home.localeCompare(b.home));
+      for(const [i,game] of expected.entries()){
+        assert.match(rows[i].textContent,new RegExp(game.score));
+        assert.ok(rows[i].textContent.includes(p.w.uelTeamInfo(game.home)?.zh||game.home));
+      }
+    }
+    assert.equal(p.calls(),0);assert.deepEqual(p.errors,[]);
   }finally{p.dom.window.close();}
 });
