@@ -1,0 +1,33 @@
+.uel-trends{max-width:1400px;margin:0 auto 70px;padding:0 4vw;color:var(--ink)}
+#resultsHeatmap[hidden]+.uel-trends{display:none}
+.uel-trends h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:.25rem 0}
+.uel-trends h3{margin:0;font-size:1.2rem}
+.trend-note,.trend-asof{font-size:.875rem;line-height:1.55;color:#695443;margin:.4rem 0 1rem}
+.trend-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.trend-card{min-width:0;background:white;border:1px solid #e7d6c3;border-radius:10px;padding:clamp(.8rem,1.7vw,1.4rem)}
+.trend-card:first-child{grid-column:1/-1}
+.trend-tools,.trend-legend{display:flex;align-items:flex-start;gap:.7rem 1rem;flex-wrap:wrap}
+.trend-tools:empty{display:none}
+.trend-picker{flex:1 1 240px;max-width:36rem}
+.trend-picker summary,.trend-picker button{width:fit-content;cursor:pointer;color:#813909;font-weight:700;border:1px solid #d9b899;border-radius:5px;background:#fff7ee;padding:.45rem .75rem;font-size:.875rem}
+.trend-picker[open]>div{margin-top:.5rem;padding:.65rem;border:1px solid #ebd8c4;border-radius:6px}
+.trend-picker label,.trend-selection{font-size:.875rem}
+.trend-picker input[type=search]{width:min(55%,17rem);border:1px solid #dfbf9f;border-radius:4px}
+.trend-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.3rem;margin-top:.5rem;max-height:12rem;overflow-y:auto}
+.trend-options label{display:flex;align-items:center;gap:.35rem;cursor:pointer;min-height:2rem}
+.trend-options input{accent-color:#a94a17;margin:0}
+.trend-selection{color:#695443;padding:.5rem 0}
+.trend-legend{padding:.6rem 0;min-height:2rem;font-size:.875rem;align-items:center}
+.trend-legend span{display:inline-flex;gap:.3rem;align-items:center}
+.trend-chosen{font-weight:800}
+.trend-plot svg{display:block;width:100%;overflow:visible}
+.trend-plot text{font:13px system-ui,sans-serif;fill:#695443}
+.trend-rule{stroke:#eadccd;stroke-dasharray:3 4}
+.trend-plot rect{fill:transparent;cursor:pointer}
+.trend-plot rect.on{fill:#a94a1710}
+.trend-plot rect:focus-visible{outline:2px solid #a94a17;outline-offset:-3px}
+.trend-readout{background:#fcf5ec;border-radius:6px;padding:.65rem .85rem;line-height:1.55;font-size:.875rem}
+.trend-readout>b{display:block;margin-bottom:.25rem}
+.trend-readout div span{color:var(--series);font-weight:700;margin-right:.4rem}
+.trend-asof{margin:.9rem 0}
+@media(max-width:780px){.trend-layout{grid-template-columns:minmax(0,1fr)}.uel-trends{padding:0 12px}.trend-card{padding:.8rem}.trend-selection{padding:.15rem 0}}

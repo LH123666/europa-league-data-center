@@ -18,6 +18,7 @@
   function bindGames(root){root.querySelectorAll('[data-game]').forEach(el=>{const open=()=>{const f=JSON.parse(decodeURIComponent(el.dataset.game));window.openFixtureDetail?.(f.home,f.away,f.date,f.time||'');};el.onclick=open;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};});}
   function groups(items){const rounds=new Map();items.forEach(f=>{const key=round(f);if(!rounds.has(key))rounds.set(key,[]);rounds.get(key).push(f);});return [...rounds].map(([title,fs])=>{const dates=[...new Set(fs.map(f=>f.date))];return `<section class="season-round"><h3>${esc(title)} <small>${fs.length} 场</small></h3>${dates.map(date=>`<div class="season-date"><h4>${esc(date)}</h4><div class="season-cards">${fs.filter(f=>f.date===date).map(card).join('')}</div></div>`).join('')}</section>`;}).join('');}
   function results(){window.uelUpsets.refresh(matches);window.uelHeatmap.render(matches);const fs=all().filter(f=>['league','knockout'].includes(f.stage)&&M.score(f.score)).sort((a,b)=>b.date.localeCompare(a.date)||M.pair(a).localeCompare(M.pair(b)));
+    window.uelRenderLeagueTrends(matches);
     const grid=$('#resultGrid');grid.classList.add('season-results');grid.innerHTML=legend()+(fs.length?groups(expanded?fs:fs.slice(0,8)):'<p class="season-empty">暂无联赛阶段或淘汰赛已结束赛果。资格赛请在资格赛页面查看。</p>')+`<button class="season-expand" ${fs.length<=8?'hidden':''} aria-expanded="${expanded}">${expanded?'收起，仅看最近 8 场':`展开全部 ${fs.length} 场比赛`}</button>`;
     grid.querySelector('.season-expand').onclick=()=>{expanded=!expanded;results();};bindGames(grid);
   }
